@@ -202,6 +202,7 @@ a.start{text-decoration:none}
 .faq-mini{display:flex;flex-direction:column;gap:10px;max-width:860px}
 @media (max-width:980px){.path-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.ways,.entry,.path-steps,.intake .row2{grid-template-columns:1fr}.way{padding:24px}}
+.rev{display:inline-block;align-self:flex-start;font-size:.78rem;font-weight:600;color:#7A4A00;background:#FFF6E2;border:1px dashed #E8C979;border-radius:999px;padding:3px 10px}
 .bts-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .bts-tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line-strong);background:var(--white);font:600 .92rem var(--sans);color:var(--ink);cursor:pointer}
 .bts-tabs button[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -446,7 +447,7 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
 <span class="kicker">Group classes</span>
 <h3>Learn together in a small class</h3>
 <p class="muted">Puppy foundations, everyday manners and skill-building. Book, upload vet records and pay online in one visit.</p>
-<p class="price-line"><strong data-price="puppy-foundations"></strong></p>
+<p class="price-line"><strong data-price="puppy-foundations"></strong></p><span class="rev">Current offerings · Shanda is updating classes, prices and curriculum</span>
 <a class="btn btn-primary" href="#group-classes">See classes and dates</a>
 </div>
 <div class="way">
@@ -524,7 +525,8 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
 <div class="wrap stack measure">
 <span class="eyebrow">Group classes</span>
 <h1>Puppy foundations and obedience, alongside other dogs and owners.</h1>
-<p class="lede">Small classes at our North Canton facility. Pick a class, book and pay online, and you're in.</p>
+<p class="lede">Small classes at our North Canton facility. Pick a class, book and pay online, and you're in. Classes are open to book directly when your dog meets the class's age and safety requirements.</p>
+<span class="rev">Current offerings · Shanda is updating classes, prices and curriculum</span>
 <div class="cta-row"><a class="btn btn-primary" href="#book-class">See dates and book</a></div>
 <p class="know">Not sure which class? <a href="#start-here">Answer a few questions</a>.</p>
 </div>
@@ -557,7 +559,7 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
 <div class="wrap stack measure">
 <span class="eyebrow">Private training</span>
 <h1>One-on-one sessions built around your dog's specific behavior and goals.</h1>
-<p class="lede">Today, private plans start with a consultation, so your trainer can meet you and your dog before recommending sessions. <span class="need">to confirm: which services need a consult</span></p>
+<p class="lede">Every private plan starts with a consultation, so your trainer can meet you and your dog before recommending sessions.</p>
 <div class="cta-row"><a class="btn btn-primary" href="#consultation">Book a consultation</a></div>
 <p class="know">Looking for a class instead? <a href="#group-classes">See group classes</a>.</p>
 </div>
@@ -579,7 +581,7 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
 <h2>Rates</h2>
 <div class="tbl"><table class="rates">
 <thead><tr><th scope="col">Service</th><th scope="col">What it covers</th><th scope="col" style="text-align:right">Price</th></tr></thead>
-<tbody id="rateRows"></tbody>
+<caption style="caption-side:top;text-align:left;padding-bottom:6px"><span class="rev">Current offerings · Shanda is updating classes, prices and curriculum</span></caption><tbody id="rateRows"></tbody>
 </table></div>
 <p class="note">After the consultation your trainer recommends the format and how many sessions to start with. <span class="ph">Packages not set up yet</span></p>
 </div>
@@ -1581,7 +1583,7 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
   function svcCard(id,label){ const v=svc(id); if(!v) return '';
     const pr=v.prerequisites&&v.prerequisites.value?`<dt>Before you book</dt><dd>${esc(v.prerequisites.value)} ${NEED(v.prerequisites.status)}</dd>`:'';
     const ag=v.ages&&v.ages.text?`<dt>Who it's for</dt><dd>${esc(v.ages.text)} ${NEED(v.ages.status)}</dd>`:'';
-    return `<div class="svc">${label?`<span class="note">${label}</span>`:''}<h3>${esc(v.name)}</h3><dl><dt>Price</dt><dd>${priceText(v)}</dd>${ag}${v.covers?`<dt>Covers</dt><dd>${esc(v.covers)} ${NEED(v.covers_status)}</dd>`:''}${pr}${v.type==='group_class'?'<dt>Length</dt><dd><span class="ph">Weeks and session length to confirm</span></dd>':''}</dl></div>`; }
+    return `<div class="svc">${label?`<span class="note">${label}</span>`:''}<h3>${esc(v.name)}</h3>${v.type==='group_class'?'<span class="rev">Current class · being updated</span>':''}<dl><dt>Price</dt><dd>${priceText(v)}</dd>${ag}${v.covers?`<dt>Covers</dt><dd>${esc(v.covers)} ${NEED(v.covers_status)}</dd>`:''}${pr}${v.type==='group_class'?'<dt>Length</dt><dd><span class="ph">Weeks and session length to confirm</span></dd>':''}</dl></div>`; }
   function result(){
     const r=ENG.evaluate(RL,A); gsteps.innerHTML=''; gnav.hidden=true; gcount.hidden=true; gerr.hidden=true;
     const main=r.services[0], mv=svc(main), bk=BOOK[r.booking]||r.booking;
