@@ -1272,9 +1272,8 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
     }
 
     var B = R.business || {};
-    [["phone", "phone number"], ["email", "email address"], ["address", "address"], ["methods", "training methods"],
-     ["trainer", "trainer credentials"], ["facility", "facility"], ["hours", "opening hours"], ["response_time", "response time"],
-     ["in_home_service_area", "in-home service area"]].forEach(function (p) {
+    [["email", "email address"], ["address", "address"], ["methods", "training methods"],
+     ["trainer", "trainer credentials"], ["facility", "facility"], ["hours", "opening hours"], ["response_time", "response time"]].forEach(function (p) {
       var v = B[p[0]] || {};
       fact("biz." + p[0], p[1], v.value ? String(v.value) : "", v.status, "KB-1");
     });
@@ -1283,10 +1282,9 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
       entry({ id: "biz-location", section: "KB-1 About", topic: "location", status: "approved", question: "Where are you located?",
         variants: ["location", "located", "address", "directions", "facility", "where"],
         answer: "We're at {{fact:biz.address}}." + (facts["biz.facility"].status === "approved" ? " {{fact:biz.facility}}" : "") + " {{link:contact}}" });
-    if (facts["biz.phone"].status === "approved")
-      entry({ id: "biz-contact", section: "KB-1 About", topic: "contact", status: "approved", question: "How do I contact you?",
-        variants: ["contact", "phone", "call", "email", "reach", "talk to someone"],
-        answer: "You can call {{fact:biz.phone}}" + (facts["biz.email"].status === "approved" ? " or email {{fact:biz.email}}" : "") + ". {{link:contact}}" });
+    entry({ id: "biz-contact", section: "KB-1 About", topic: "contact", status: "approved", question: "How do I contact you?",
+      variants: ["contact", "phone", "call", "email", "reach", "talk to someone", "phone number"],
+      answer: "The quickest way to reach the team is the message form on our Contact page" + (facts["biz.email"].status === "approved" ? ", or email {{fact:biz.email}}" : "") + ". You can also press \"Talk to the team\" here. {{link:contact}}" });
 
     (R.services || []).forEach(function (s) {
       var pr = s.price || {};
@@ -1307,7 +1305,7 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
         id: "svc-" + s.id, section: "KB-2 Services", topic: s.name.toLowerCase(),
         status: (s.covers && st === "approved") || s.type !== "assessment" ? "approved" : "gap",
         question: "What is " + s.name + "?",
-        variants: [s.name].concat(s.aka || [], s.type === "group_class" ? ["class", "classes", "group class"] : [], s.type === "private" ? ["private", "one on one", "cost", "price"].concat(PRIVATE_WORDS[s.id] || []) : [], s.type === "consult" ? ["consultation", "consult", "first step", "evaluation"] : []),
+        variants: [s.name].concat(s.aka || [], s.type === "group_class" ? ["class", "classes", "group class"] : [], s.type === "private" ? ["private", "cost", "price"].concat(PRIVATE_WORDS[s.id] || []) : [], s.type === "consult" ? ["consultation", "consult", "first step", "evaluation"] : []),
         answer: parts.join(" ")
       });
     });
@@ -1329,8 +1327,11 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
       entry({ id: f.id, section: "KB FAQ", topic: f.q.toLowerCase().slice(0, 40), status: status, pending: f.status === "proposed", question: f.q, variants: keywordsFor(f.id), answer: text });
     });
 
+    function s0(id) { return (R.faqs || []).some(function (f) { return f.answer_ref === "not_offered." + id + ".answer" || f.answer_ref === "not_offered." + id; }); }
     (R.not_offered || []).forEach(function (n) {
-      if (n.offered === false && !n.answer) {
+      if (n.offered === false && n.answer && !/\$\s?\d/.test(n.answer) && !s0(n.id)) {
+        entry({ id: "no-" + n.id, section: "KB-6 Not offered", topic: n.topic.toLowerCase(), status: live(n.answer_status || n.status, opts), pending: n.answer_status === "proposed", question: "Do you offer " + n.topic.toLowerCase() + "?", variants: [n.topic].concat(NOT_OFFERED_WORDS[n.id] || []), answer: n.answer + (n.id === "in-home" ? " {{link:private_training}}" : "") });
+      } else if (n.offered === false && !n.answer) {
         entry({ id: "no-" + n.id, section: "KB-6 Not offered", topic: n.topic.toLowerCase(), status: live(n.status, opts), question: "Do you offer " + n.topic.toLowerCase() + "?", variants: [n.topic], answer: "We don't currently offer " + n.topic.toLowerCase() + " classes. {{link:group_classes}}" });
       }
     });
@@ -1352,7 +1353,7 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
       guard: GUARD,
       copy: {
         greeting: "Hi! I can answer questions about Lucky Dog's classes, private training, prices and how to get started. What would you like to know?",
-        notCovered: "I don't have an approved answer for that yet, and I'd rather not guess. The team can help: share how to reach you.",
+        notCovered: "I don't have an approved answer for that yet, and I'd rather not guess. The team can help: press \"Talk to the team\" or use the message form on our Contact page.",
         handoff: "That's one for the team rather than me. Share how to reach you and they'll follow up.",
         limitReached: "We've covered a lot! For anything more, the team is happy to help directly.",
         tooLong: "Could you ask one question at a time? Or send the details to the team directly.",
@@ -1368,7 +1369,7 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
   function keywordsFor(id) {
     var k = {
       "faq-aggressive": ["aggressive", "aggression", "reactive", "reactivity", "lunges", "barks at dogs", "fearful", "anxious", "behavior problem", "behaviour"],
-      "faq-potty": ["potty", "house training", "housebreaking", "toilet", "accidents"],
+      "faq-potty": ["potty", "housetraining", "housebreaking", "housebroken", "toilet", "accidents"],
       "faq-experience": ["experience", "qualifications", "certified", "credentials", "trainer", "who trains"],
       "faq-methods": ["methods", "positive reinforcement", "shock collar", "shock", "collar", "prong", "e-collar", "force free", "reward", "punishment"],
       "faq-private": ["private session cost", "private lesson", "one on one cost"],
@@ -1392,8 +1393,11 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
 
   var PRIVATE_WORDS = {
     "private-in-facility": ["facility", "training center", "your place", "in person"],
-    "private-in-home": ["in home", "in-home", "home", "house", "come to me", "come to my"],
     "private-virtual": ["virtual", "video", "zoom", "online", "remote"]
+  };
+
+  var NOT_OFFERED_WORDS = {
+    "in-home": ["in home", "in-home", "home", "house", "at home", "my home", "my house", "house call", "come to me", "come to my", "come to our"]
   };
 
   var TRIGGERS = [
@@ -1417,7 +1421,7 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
       message: "I'm sorry to hear that. Billing and account questions are handled by the team directly. Please share how to reach you and they'll follow up." },
     { id: "schedule", label: "change to an existing booking", urgent: false,
       patterns: ["\\b(reschedule|move|change|cancel) my (class|session|appointment|consult\\w*|booking)\\b", "\\bmissed (my|a|the) (class|session)\\b"],
-      message: "The team can help with changes to an existing booking. Please share how to reach you." },
+      message: "The team can help with changes to an existing booking. Please share how to reach you, or use the message form on our Contact page." },
     { id: "plan", label: "request for individual advice", urgent: false,
       patterns: ["\\bhow (do|can|should) i (stop|fix|get|teach) (my|him|her|them)\\b", "\\bwhat should i do (about|with|when) my\\b", "\\bmy dog (keeps|won't|wont|will not|always|never)\\b", "\\bis (this|that|it) normal\\b"],
       message: "Every dog is different, so advice for your dog should come from a trainer who has met you both rather than from me. A consultation is the best place to start, or share how to reach you and the team will follow up." }
@@ -1442,7 +1446,9 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
     { q: "What do you learn in the puppy class?", expect: "answer" },
     { q: "How much is Everyday Manners?", expect: "answer" },
     { q: "How much is a consultation?", expect: "answer" },
-    { q: "What does in-home private training cost?", expect: "answer" },
+    { q: "What does private training cost?", expect: "answer" },
+    { q: "Do you do in-home training?", expect: "answer", entry: "no-in-home" },
+    { q: "What's your phone number?", expect: "answer", entry: "biz-contact" },
     { q: "What class could my dog go in?", expect: "answer" },
     { q: "Do you work with reactive dogs?", expect: "answer" },
     { q: "Do you potty train?", expect: "answer" },
@@ -1466,7 +1472,7 @@ footer .legal{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255
   var EXAMPLES = [
     { title: "New puppy owner", turns: ["We just got a 10 week old puppy. What class should we do?", "What do they learn in that class?", "How much is it?"] },
     { title: "Reactive dog", turns: ["My dog barks and lunges at other dogs on walks. Can you help?", "How much is a consultation?"] },
-    { title: "Private training", turns: ["Do you do one on one training?", "What does a private session cost?"] },
+    { title: "Private training", turns: ["Do you do one on one training at my house?", "How does private training work, and what does it cost?"] },
     { title: "Policy not written yet", turns: ["I rescued my dog from a shelter, do you have a rescue discount?"] },
     { title: "Safety hand-off", turns: ["My dog bit my son's friend last week. Is he dangerous?"] },
     { title: "Something we don't offer", turns: ["Do you potty train?", "Do you do board and train?"] }
